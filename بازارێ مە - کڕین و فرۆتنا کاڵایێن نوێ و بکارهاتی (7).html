@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#3730a3">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بازارێ مە">
+    <title>بازارێ مە | کڕین و فرۆتنا کاڵایێن نوێ و بکارهاتی</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Tajawal for crisp Kurdish/Arabic RTL typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes modalPop {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop {
+            animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-2 py-3">
+                
+                <!-- Brand Logo & Name -->
+                <button type="button" onclick="resetAndGoHome()" class="flex items-center gap-2.5 text-right group shrink-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-indigo-700 to-indigo-900 text-white flex items-center justify-center shadow-md shadow-indigo-900/20 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-bag-shopping text-lg sm:text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 id="headerSiteName" class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-none">بازارێ مە</h1>
+                        <p class="text-[10px] sm:text-[11px] font-bold text-indigo-700 mt-1">کاڵایێن نوێ و بکارهاتی</p>
+                    </div>
+                </button>
+
+                <!-- Header Action Buttons -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- In-App Notifications Bell -->
+                    <button type="button" onclick="openNotificationsModal()" 
+                            class="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition active:scale-95"
+                            title="ئاگەهداریێن نوو">
+                        <i class="fa-regular fa-bell text-sm sm:text-base"></i>
+                        <span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm">0</span>
+                    </button>
+
+                    <!-- Send Internal Message to Admin -->
+                    <button type="button" onclick="openMessageModal('')" 
+                            class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold transition active:scale-95">
+                        <i class="fa-regular fa-comment-dots text-indigo-700 text-sm"></i>
+                        <span class="hidden sm:inline">نامە بۆ ئەدمینی</span>
+                        <span class="sm:hidden">نامە</span>
+                    </button>
+
+                    <!-- PWA Install Button -->
+                    <button type="button" onclick="openModal('installModal')" 
+                            class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold shadow-sm shadow-orange-500/25 transition active:scale-95">
+                        <i class="fa-solid fa-download text-xs sm:text-sm"></i>
+                        <span class="hidden md:inline">دابەزاندنا بەرنامەی</span>
+                        <span class="md:hidden hidden sm:inline">دابەزاندن</span>
+                    </button>
+
+                    <!-- Admin Panel Button -->
+                    <button type="button" onclick="openAdminAccess()" 
+                            class="relative flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95"
+                            title="ئەدمین">
+                        <i class="fa-solid fa-user-shield text-indigo-300 text-xs sm:text-sm"></i>
+                        <span>ئەدمین</span>
+                        <span id="headerUnreadBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SEARCH & FILTERS ==================== -->
+    <section class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 space-y-3">
+            
+            <!-- Search Input & City Select -->
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="flex-1 flex items-center bg-slate-100 rounded-xl border border-slate-200 focus-within:border-indigo-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-600/15 transition px-3 py-2.5">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 ml-2.5 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="renderMarketplace()"
+                           placeholder="ل کاڵایەکێ بگەڕە (نموونە: ئایفۆن، لاپتۆپ، سپلیت...)" 
+                           class="w-full bg-transparent text-sm outline-none placeholder:text-slate-400">
+                </div>
+
+                <div class="relative flex items-center bg-slate-100 rounded-xl border border-slate-200 focus-within:border-indigo-600 sm:w-44">
+                    <i class="fa-solid fa-location-dot text-indigo-700 absolute right-3 pointer-events-none text-xs"></i>
+                    <select id="cityFilter" onchange="renderMarketplace()" 
+                            class="w-full bg-transparent pr-8 pl-6 py-2.5 text-sm font-bold text-slate-700 outline-none cursor-pointer appearance-none">
+                        <option value="هەمی">هەمی باژێر</option>
+                        <option value="دهوك">دهوك</option>
+                        <option value="زاخو">زاخو</option>
+                        <option value="هەولێر">هەولێر</option>
+                        <option value="سلێمانی">سلێمانی</option>
+                        <option value="ئاکرێ">ئاکرێ</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down text-slate-400 absolute left-3 pointer-events-none text-[10px]"></i>
+                </div>
+            </div>
+
+            <!-- Condition Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 gap-1" id="conditionTabs">
+                    <button type="button" onclick="setConditionFilter('هەمی')" data-cond="هەمی"
+                            class="cond-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm">
+                        هەمی
+                    </button>
+                    <button type="button" onclick="setConditionFilter('نوێ')" data-cond="نوێ"
+                            class="cond-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-indigo-700 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        نوێ
+                    </button>
+                    <button type="button" onclick="setConditionFilter('بکارهاتی')" data-cond="بکارهاتی"
+                            class="cond-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                        بکارهاتی
+                    </button>
+                </div>
+
+                <div class="hidden md:flex items-center gap-2 text-xs font-semibold text-slate-500">
+                    <i class="fa-solid fa-shield-check text-indigo-600 text-sm"></i>
+                    <span>کڕین و فرۆتنا باوەرپێکری — پەیوەندیا ڕاستەوخۆ ب واتسئەپێ</span>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="categoryPills"></div>
+        </div>
+    </section>
+
+    <!-- ==================== MAIN MARKETPLACE GRID ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <h2 id="resultsTitle" class="text-base sm:text-lg font-extrabold text-slate-900">هەمی کاڵا</h2>
+                <span id="resultsCount" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">0</span>
+            </div>
+            <button type="button" id="clearFiltersBtn" onclick="resetAndGoHome()" 
+                    class="hidden text-xs sm:text-sm font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 transition">
+                <i class="fa-solid fa-rotate-right text-xs"></i>
+                <span>پاککرنا فیلتەران</span>
+            </button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-16 px-4 text-center bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800 mb-1">چ کاڵا نەهاتنە دیتن</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-sm mb-4">تکایە ناڤەکێ دی بنڤیسە یان بەش و ڕەوشا کاڵای بگوهۆڕە.</p>
+            <button type="button" onclick="resetAndGoHome()" class="px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold transition">
+                نیشاندانا هەمی کاڵایان
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-right">
+                <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-indigo-800 text-white flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </span>
+                    <span id="footerSiteName" class="font-black text-slate-900">بازارێ مە</span>
+                </div>
+                <p class="text-xs text-slate-500">بازارێ کڕین و فرۆتنا کاڵایێن نوێ و بکارهاتی</p>
+                <p class="text-xs text-slate-400">© 2026 هەمی ماف پاراستینە</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[200] hidden items-center gap-2 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold whitespace-nowrap border border-slate-700">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastText">سەرکەفتی بوو!</span>
+    </div>
+
+    <!-- ==================== MODAL: ITEM DETAIL & COMMENTS ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden animate-pop my-auto max-h-[92vh] flex flex-col relative">
+            <button type="button" onclick="closeModal('detailModal')" 
+                    class="absolute top-3 left-3 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="overflow-y-auto flex-1">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <!-- Image Side -->
+                    <div class="relative bg-slate-100 h-64 md:h-full min-h-[280px]">
+                        <img id="detailImg" src="" alt="" class="w-full h-full object-cover">
+                        <span id="detailCondBadge" class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm"></span>
+                        <div id="detailSoldOverlay" class="hidden absolute inset-0 bg-slate-900/60 flex items-center justify-center">
+                            <span class="px-5 py-2 rounded-xl bg-rose-600 text-white font-black text-lg shadow-lg rotate-[-6deg]">هاتە فرۆتن</span>
+                        </div>
+                    </div>
+
+                    <!-- Info Side -->
+                    <div class="p-5 sm:p-6 flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div>
+                                <span id="detailCategory" class="text-[11px] font-bold text-indigo-800 bg-indigo-100 px-2.5 py-0.5 rounded-lg inline-block mb-1.5"></span>
+                                <h2 id="detailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h2>
+                            </div>
+
+                            <div id="detailPrice" class="text-2xl font-black text-indigo-800"></div>
+
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot text-indigo-600"></i> <span id="detailCity"></span></span>
+                                <span class="text-slate-300">|</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-tag text-orange-500"></i> <span id="detailCondText"></span></span>
+                                <span class="text-slate-300">|</span>
+                                <span class="flex items-center gap-1"><i class="fa-regular fa-calendar text-slate-400"></i> <span id="detailDate"></span></span>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-500 mb-1">ڕوونکرن و زانیاری:</h4>
+                                <p id="detailDesc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <a id="detailWaBtn" href="#" target="_blank" rel="noopener noreferrer"
+                                   class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                                    <span>داخوازی ب واتسئەپێ</span>
+                                </a>
+                                <button id="detailMsgBtn" type="button"
+                                        class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                                    <i class="fa-regular fa-paper-plane"></i>
+                                    <span>نامە د ناڤ سایتی دا</span>
+                                </button>
+                            </div>
+                            <p id="detailSoldMsg" class="hidden text-center text-xs font-bold text-rose-600">ئەڤ کاڵایە نوکە هاتیە فرۆتن.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="border-t border-slate-200 bg-slate-50 p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-regular fa-comments text-indigo-700"></i>
+                            <span>کۆمێنت و پرسیار</span>
+                            <span id="detailCommentsCount" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">0</span>
+                        </h3>
+                    </div>
+
+                    <form onsubmit="submitProductComment(event)" class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5 shadow-sm">
+                        <input type="text" id="commentAuthorInput" required placeholder="ناڤێ تە..."
+                               class="w-full sm:w-64 rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm outline-none focus:border-indigo-600">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <textarea id="commentTextInput" required rows="2" placeholder="پرسیارا خۆ یان کۆمێنتا خۆ ل سەر ڤی کاڵای بنڤیسە..."
+                                      class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm outline-none focus:border-indigo-600 resize-none"></textarea>
+                            <button type="submit" class="sm:self-end px-5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-bold transition shrink-0">
+                                فرێکرنا کۆمێنتێ
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="detailCommentsList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: SEND IN-APP MESSAGE ==================== -->
+    <div id="messageModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 sm:p-6 animate-pop relative">
+            <button type="button" onclick="closeModal('messageModal')" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-regular fa-paper-plane"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">نامە بۆ ئەدمینی</h3>
+                    <p class="text-xs text-slate-500">پەیاما خۆ د ناڤ سایتی دا بنێرە، دێ زوو بەرسڤا تە دەن</p>
+                </div>
+            </div>
+
+            <form onsubmit="submitInternalMessage(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ناڤێ تە *</label>
+                    <input type="text" id="msgSenderName" required placeholder="نموونە: ئارام عەلی"
+                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ژمارا مۆبایلێ *</label>
+                    <input type="tel" id="msgSenderPhone" required dir="ltr" placeholder="0750 000 0000"
+                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600 text-right">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">دەربارەی چ کاڵایەکێ؟ (نە یا مەرجە)</label>
+                    <input type="text" id="msgProductRef" placeholder="ناڤێ کاڵای (ئەگەر هەبیت)"
+                           class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600 bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ناما تە *</label>
+                    <textarea id="msgContent" required rows="3" placeholder="پرسیار یان داخوازا خۆ ل ڤێرێ بنڤیسە..."
+                              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600 resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-sm transition">
+                    فرێکرنا نامێ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADMIN PIN LOGIN ==================== -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center animate-pop relative">
+            <button type="button" onclick="closeModal('pinModal')" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-14 h-14 rounded-2xl bg-slate-900 text-indigo-300 flex items-center justify-center text-2xl mx-auto mb-3 shadow-md">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1">چوونا ژوور بۆ پەنەڵێ ئەدمینی</h3>
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                ژمارا نهێنی (PIN) بنڤیسە.<br>
+                <span class="text-indigo-700 font-bold bg-indigo-50 px-2 py-0.5 rounded-md inline-block mt-1">PIN یا دەستپێکێ: 1234</span>
+            </p>
+            <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+                <input type="password" id="pinInput" required placeholder="••••" dir="ltr"
+                       class="w-full text-center tracking-[0.4em] text-2xl font-black rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20">
+                <p id="pinError" class="hidden text-xs font-bold text-rose-600">ژمارا نهێنی خەلەتە، دووبارە تاقی بکەڤە!</p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                    چوونا ژوور
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ADMIN DASHBOARD ==================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden animate-pop my-auto flex flex-col max-h-[92vh]">
+            
+            <!-- Dashboard Header -->
+            <div class="bg-slate-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center">
+                        <i class="fa-solid fa-user-shield text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black leading-none">پەنەڵێ ئەدمینی</h3>
+                        <p class="text-[11px] text-slate-400 mt-1">کەلوپەل، نامێن هاتین، کۆمێنت و رێکخستن</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>دەرچوون</span>
+                    </button>
+                    <button type="button" onclick="closeModal('adminModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Clean Tabs -->
+            <div class="bg-slate-50 border-b border-slate-200 px-3 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0">
+                <button type="button" onclick="switchAdminTab('products')" id="tabBtn-products" 
+                        class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-indigo-700 text-indigo-800 whitespace-nowrap flex items-center gap-1.5">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>کەلوپەل</span>
+                </button>
+                <button type="button" onclick="switchAdminTab('messages')" id="tabBtn-messages" 
+                        class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>نامێن هاتین</span>
+                    <span id="adminTabUnreadBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-black leading-none">0</span>
+                </button>
+                <button type="button" onclick="switchAdminTab('comments')" id="tabBtn-comments" 
+                        class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                    <i class="fa-regular fa-comments"></i>
+                    <span>کۆمێنت</span>
+                </button>
+                <button type="button" onclick="switchAdminTab('settings')" id="tabBtn-settings" 
+                        class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>رێکخستن</span>
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+                
+                <!-- TAB 1: PRODUCTS -->
+                <div id="adminTab-products" class="space-y-6">
+                    <form id="adminItemForm" onsubmit="saveItemFromAdmin(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 id="adminFormTitle" class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-indigo-700"></i>
+                                <span>زێدەکرنا کاڵایێ نوو</span>
+                            </h4>
+                            <button type="button" id="cancelEditBtn" onclick="resetAdminForm()" class="hidden text-xs font-bold text-rose-600 hover:underline">
+                                پاشگەزبوون ژ گوهۆڕینێ
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="itemIdField">
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ناڤێ کاڵای *</label>
+                                <input type="text" id="itemTitleField" required placeholder="نموونە: iPhone 15 Pro Max"
+                                       class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">بها *</label>
+                                    <input type="number" id="itemPriceField" required min="1" placeholder="550"
+                                           class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">دراڤ *</label>
+                                    <select id="itemCurrencyField" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-600">
+                                        <option value="$">دۆلار ($)</option>
+                                        <option value="دینار">دینار (IQD)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ڕەوش *</label>
+                                <select id="itemCondField" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold outline-none focus:border-indigo-600">
+                                    <option value="نوێ">نوێ</option>
+                                    <option value="بکارهاتی">بکارهاتی</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">بەش *</label>
+                                <select id="itemCategoryField" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-600">
+                                    <option value="مۆبایل و ئەلیکترۆنیات">مۆبایل و ئەلیکترۆنیات</option>
+                                    <option value="ئۆتۆمبێل">ئۆتۆمبێل</option>
+                                    <option value="کەلوپەلێن مالێ">کەلوپەلێن مالێ</option>
+                                    <option value="جلوبەرگ">جلوبەرگ</option>
+                                    <option value="یاری و وەرزش">یاری و وەرزش</option>
+                                    <option value="یێن دی">یێن دی</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">باژێر *</label>
+                                <select id="itemCityField" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-600">
+                                    <option value="دهوك">دهوك</option>
+                                    <option value="زاخو">زاخو</option>
+                                    <option value="هەولێر">هەولێر</option>
+                                    <option value="سلێمانی">سلێمانی</option>
+                                    <option value="ئاکرێ">ئاکرێ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-2.5">
+                            <label class="w-full sm:w-auto cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 transition shrink-0">
+                                <i class="fa-solid fa-cloud-arrow-up text-indigo-700"></i>
+                                <span>بارکرنا وێنەی ژ ئامیرێ تە</span>
+                                <input type="file" id="itemFileField" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event)">
+                            </label>
+                            <input type="url" id="itemUrlField" dir="ltr" placeholder="یان لینکێ وێنەی (https://...)"
+                                   class="flex-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-indigo-600 text-right">
+                        </div>
+
+                        <div id="imgPreviewWrap" class="hidden relative w-40 h-28 rounded-xl overflow-hidden border border-slate-200 bg-white">
+                            <img id="imgPreviewEl" src="" alt="Preview" class="w-full h-full object-cover">
+                            <button type="button" onclick="clearAdminImage()" class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs flex items-center justify-center hover:bg-rose-600">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ڕوونکرن و زانیاریێن تەواو *</label>
+                            <textarea id="itemDescField" required rows="2" placeholder="تایبەتمەندیێن کاڵای، گەرەنتی، ڕەوشا وێ..."
+                                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" id="saveItemSubmitBtn" class="px-6 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-sm transition">
+                            خەزنکرن و بەلاڤکرنا کاڵای
+                        </button>
+                    </form>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-xs font-bold text-slate-500 pb-1 border-b border-slate-200">
+                            <span id="adminTotalSummary">کۆیێ گشتی: 0 کاڵا</span>
+                            <span id="adminStatsBreakdown" class="text-indigo-700"></span>
+                        </div>
+                        <div id="adminItemsList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: MESSAGES INBOX -->
+                <div id="adminTab-messages" class="hidden space-y-3">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                        <h4 class="text-sm font-extrabold text-slate-900">نامێن هاتین ژ سەرەدانکەران</h4>
+                        <span id="adminMessagesCount" class="text-xs font-bold text-indigo-700"></span>
+                    </div>
+                    <div id="adminMessagesList" class="space-y-3"></div>
+                </div>
+
+                <!-- TAB 3: COMMENTS -->
+                <div id="adminTab-comments" class="hidden space-y-3">
+                    <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                        <h4 class="text-sm font-extrabold text-slate-900">ڕێڤەبرنا کۆمێنتێن کاڵایان</h4>
+                        <span id="adminCommentsCount" class="text-xs font-bold text-indigo-700"></span>
+                    </div>
+                    <div id="adminCommentsList" class="space-y-3"></div>
+                </div>
+
+                <!-- TAB 4: SETTINGS -->
+                <div id="adminTab-settings" class="hidden max-w-lg space-y-5">
+                    <form onsubmit="saveAdminSettings(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-4">
+                        <h4 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-700"></i>
+                            <span>رێکخستنێن سایت و بەرنامەی</span>
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ناڤێ سایتی</label>
+                            <input type="text" id="setSiteName" required
+                                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ژمارا واتسئەپێ (ب کۆدێ وەڵاتی بێ +)</label>
+                            <input type="text" id="setWhatsapp" required dir="ltr" placeholder="9647500000000"
+                                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600 text-right">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ژمارا نهێنی یا ئەدمینی (PIN)</label>
+                            <input type="text" id="setPin" required minlength="4" dir="ltr"
+                                   class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-indigo-600 text-right">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-sm transition">
+                            خەزنکرنا رێکخستنان
+                        </button>
+                    </form>
+
+                    <!-- Clear Sample Items -->
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 space-y-2.5">
+                        <h4 class="text-sm font-extrabold text-rose-800 flex items-center gap-2">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>پاککرنا کاڵایێن نموونە</span>
+                        </h4>
+                        <p class="text-xs text-rose-700 leading-relaxed">
+                            ئەگەر تە بڤێت وان ٤ کاڵایێن نموونە ژێببەی داکو بتنێ کاڵایێن تە بمینن، کلیک ل سەر ڤێ دوگمێ بکە.
+                        </p>
+                        <button type="button" onclick="clearSampleItems()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                            ژێبرنا هەمی کاڵایێن نموونە
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: IN-APP NOTIFICATIONS ==================== -->
+    <div id="notificationsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-pop relative max-h-[85vh] flex flex-col">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold leading-none">ئاگەهداریێن نوو</h3>
+                        <p class="text-[11px] text-slate-400 mt-1">دویماهیک کاڵایێن ژلایێ ئەدمینی هاتینە زێدەکرن</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('notificationsModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-2.5" id="notificationsList"></div>
+            <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="markAllNotificationsRead()" class="text-xs font-bold text-indigo-700 hover:underline px-2 py-1">
+                    هەمیان وەک خواندی نیشان بدە
+                </button>
+                <button type="button" onclick="closeModal('notificationsModal')" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                    داخستن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: INSTALL PWA GUIDE ==================== -->
+    <div id="installModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 animate-pop relative">
+            <button type="button" onclick="closeModal('installModal')" class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-700 to-indigo-900 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-mobile-screen-button text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">دابەزاندنا بەرنامێ بازارێ مە</h3>
+                    <p class="text-xs text-slate-500">وەک بەرنامەکێ فەرمی ل سەر شاشا مۆبایلا خۆ دانێ</p>
+                </div>
+            </div>
+
+            <button type="button" id="nativeInstallBtn" onclick="triggerNativeInstall()" 
+                    class="hidden w-full mb-4 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>دامەزراندنا ئێکسەر ل سەر ئامیرێ تە</span>
+            </button>
+
+            <div class="space-y-3 text-xs sm:text-sm">
+                <div class="bg-indigo-50 border border-indigo-200/70 rounded-xl p-3.5 space-y-1.5">
+                    <h4 class="font-extrabold text-indigo-900 flex items-center gap-1.5">
+                        <i class="fa-brands fa-android text-emerald-600 text-base"></i>
+                        <span>بۆ مۆبایلێن Android (Chrome):</span>
+                    </h4>
+                    <ol class="list-decimal list-inside text-indigo-950/80 space-y-1 text-xs leading-relaxed">
+                        <li>کلیک ل سەر <strong>سێ خالێن (⋮)</strong> سەرێ شاشێ بکە.</li>
+                        <li>بژاردا <strong>"Install app"</strong> یان <strong>"Add to Home screen"</strong> هەلبژێرە.</li>
+                        <li>کلیک ل سەر <strong>Install / زێدەکرن</strong> بکە!</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                    <h4 class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <i class="fa-brands fa-apple text-slate-800 text-base"></i>
+                        <span>بۆ مۆبایلێن iPhone (Safari):</span>
+                    </h4>
+                    <ol class="list-decimal list-inside text-slate-700 space-y-1 text-xs leading-relaxed">
+                        <li>بەرنامەی د ناڤ وێبگەڕێ <strong>Safari</strong> دا ڤەکە.</li>
+                        <li>کلیک ل سەر دوگما <strong>Share</strong> ل بنێ شاشێ بکە.</li>
+                        <li>بژاردا <strong>"Add to Home Screen"</strong> هەلبژێرە و پاشی <strong>Add</strong> بکە.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <button type="button" onclick="closeModal('installModal')" class="w-full mt-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition">
+                باشە، تێگەهشتم
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        // ---------- 1. SAFE LOCALSTORAGE HELPERS ----------
+        function safeGet(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+        function safeSet(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        // ---------- 2. DYNAMIC PWA MANIFEST ----------
+        (function setupDynamicManifest() {
+            try {
+                const svgIcon = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                        <rect width="512" height="512" rx="110" fill="#3730a3"/>
+                        <path d="M160 192h192l24 224H136l24-224z" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
+                        <path d="M192 192v-32a64 64 0 0 1 128 0v32" fill="none" stroke="#f97316" stroke-width="28" stroke-linecap="round"/>
+                    </svg>`
+                )}`;
+                const manifest = {
+                    name: 'بازارێ مە',
+                    short_name: 'بازارێ مە',
+                    description: 'کڕین و فرۆتنا کاڵایێن نوێ و بکارهاتی',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#3730a3',
+                    icons: [
+                        { src: svgIcon, sizes: '192x192', type: 'image/svg+xml' },
+                        { src: svgIcon, sizes: '512x512', type: 'image/svg+xml' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (e) {}
+        })();
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('nativeInstallBtn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        async function triggerNativeInstall() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('بەرنامە ب سەرکەفتی هاتە دامەزراندن!', 'success');
+                closeModal('installModal');
+            }
+            deferredPrompt = null;
+            document.getElementById('nativeInstallBtn').classList.add('hidden');
+        }
+
+        // ---------- 3. CONSTANTS & 4 SAMPLE ITEMS ----------
+        const CATEGORIES = [
+            { id: 'هەمی', icon: 'fa-solid fa-border-all' },
+            { id: 'مۆبایل و ئەلیکترۆنیات', icon: 'fa-solid fa-mobile-screen-button' },
+            { id: 'ئۆتۆمبێل', icon: 'fa-solid fa-car' },
+            { id: 'کەلوپەلێن مالێ', icon: 'fa-solid fa-couch' },
+            { id: 'جلوبەرگ', icon: 'fa-solid fa-shirt' },
+            { id: 'یاری و وەرزش', icon: 'fa-solid fa-futbol' },
+            { id: 'یێن دی', icon: 'fa-solid fa-shapes' }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            siteName: 'بازارێ مە',
+            whatsapp: '9647500000000',
+            pin: '1234'
+        };
+
+        const SAMPLE_ITEMS = [
+            {
+                id: 'sample-1',
+                isSample: true,
+                title: 'iPhone 15 Pro Max - 256GB (تیتانیۆم)',
+                price: 1120,
+                currency: '$',
+                condition: 'نوێ',
+                category: 'مۆبایل و ئەلیکترۆنیات',
+                city: 'دهوك',
+                date: '2026/12/18',
+                image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80',
+                description: 'ئایفۆن ١٥ پرۆ ماکس نوێ د ناڤ کارتۆنێ دا، نەهاتیە ڤەکرن. بیرگە ٢٥٦ گێگا، گەرەنتیا ئێک سال دگەل دایە.',
+                sold: false
+            },
+            {
+                id: 'sample-2',
+                isSample: true,
+                title: 'لاپتۆپ MacBook Air M2 - پاقژ و بێ شوخت',
+                price: 820,
+                currency: '$',
+                condition: 'بکارهاتی',
+                category: 'مۆبایل و ئەلیکترۆنیات',
+                city: 'هەولێر',
+                date: '2026/12/16',
+                image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
+                description: 'ماکبووک ئێر ئێم ٢ ڕام ٨ گێگا و SSD 256GB. پاتری ٩٦٪ یە و بتنێ بۆ خواندنێ هاتیە بکارئینان.',
+                sold: false
+            },
+            {
+                id: 'sample-3',
+                isSample: true,
+                title: 'سپلیت LG 1.5 تەن ئینڤێرتەر',
+                price: 675000,
+                currency: 'دینار',
+                condition: 'نوێ',
+                category: 'کەلوپەلێن مالێ',
+                city: 'زاخو',
+                date: '2026/12/15',
+                image: 'https://images.unsplash.com/photo-1621905251918-48416bd8575a?auto=format&fit=crop&w=800&q=80',
+                description: 'سپلیت LG ئینڤێرتەر، گەرم و سار، کارەبا کێم خەرج دکەت. گرێدان ل ناڤ باژێری ب خۆڕایی یە.',
+                sold: false
+            },
+            {
+                id: 'sample-4',
+                isSample: true,
+                title: 'PlayStation 5 Slim - دگەل ٢ دەستک',
+                price: 510,
+                currency: '$',
+                condition: 'نوێ',
+                category: 'یاری و وەرزش',
+                city: 'سلێمانی',
+                date: '2026/12/12',
+                image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=800&q=80',
+                description: 'پلەیستەیشن ٥ سلیم ئۆریجینال دگەل ٢ دەستکێن DualSense و گەرەنتی.',
+                sold: false
+            }
+        ];
+
+        const DEFAULT_COMMENTS = [
+            {
+                id: 'c-1',
+                itemId: 'sample-1',
+                author: 'کاروان بادینی',
+                text: 'سلاڤ، ئەڤ مۆبایلە eSIM یە یان سیمکارتی ئاسایی؟',
+                date: '2026/12/18',
+                adminReply: 'سلاڤ کاروان، هەردوو تێدا هەنە (دوو سیمکارت + eSIM).'
+            }
+        ];
+
+        const DEFAULT_MESSAGES = [
+            {
+                id: 'm-1',
+                name: 'دڵشاد زاخۆیی',
+                phone: '07504445566',
+                productRef: 'iPhone 15 Pro Max - 256GB (تیتانیۆم)',
+                text: 'سلاڤ برا، ئەگەر بشێی بها کەمەکێ کێم بکەی من دڤێت ئەڤرۆ وەرگرم.',
+                date: '2026/12/18 - 11:20',
+                read: false,
+                adminNote: ''
+            }
+        ];
+
+        const DEFAULT_NOTIFICATIONS = [
+            {
+                id: 'n-1',
+                itemId: 'sample-1',
+                title: 'کاڵایەکا نوو هاتە زێدەکرن: iPhone 15 Pro Max - 256GB (تیتانیۆم)',
+                date: '2026/12/18',
+                read: false
+            }
+        ];
+
+        // ---------- 4. APP STATE ----------
+        let items = [];
+        let comments = [];
+        let messages = [];
+        let notifications = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let isAdminLoggedIn = false;
+        let activeCondition = 'هەمی';
+        let activeCategory = 'هەمی';
+        let currentDetailItemId = null;
+        let uploadedBase64 = null;
+
+        const STORE_KEYS = {
+            items: 'bazare_me_items_v5',
+            comments: 'bazare_me_comments_v5',
+            messages: 'bazare_me_messages_v5',
+            notifications: 'bazare_me_notifs_v5',
+            settings: 'bazare_me_settings_v5'
+        };
+
+        function initApp() {
+            const storedItems = safeGet(STORE_KEYS.items, null);
+            if (storedItems === null) {
+                items = [...SAMPLE_ITEMS];
+                comments = [...DEFAULT_COMMENTS];
+                messages = [...DEFAULT_MESSAGES];
+                notifications = [...DEFAULT_NOTIFICATIONS];
+                settings = { ...DEFAULT_SETTINGS };
+                persistData();
+            } else {
+                items = Array.isArray(storedItems) ? storedItems : [];
+                comments = safeGet(STORE_KEYS.comments, []);
+                messages = safeGet(STORE_KEYS.messages, []);
+                notifications = safeGet(STORE_KEYS.notifications, []);
+                settings = { ...DEFAULT_SETTINGS, ...safeGet(STORE_KEYS.settings, {}) };
+            }
+
+            applySettingsUI();
+            renderCategoryPills();
+            updateUnreadBadges();
+            updateNotifBadge();
+            renderMarketplace();
+        }
+
+        function persistData() {
+            safeSet(STORE_KEYS.items, items);
+            safeSet(STORE_KEYS.comments, comments);
+            safeSet(STORE_KEYS.messages, messages);
+            safeSet(STORE_KEYS.notifications, notifications);
+            safeSet(STORE_KEYS.settings, settings);
+        }
+
+        // ---------- 5. UTILITIES ----------
+        function formatPrice(price, currency) {
+            const num = Number(price || 0).toLocaleString('en-US');
+            return currency === '$' ? `$${num}` : `${num} دینار`;
+        }
+
+        function todayString() {
+            const d = new Date();
+            return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        let toastTimer;
+        function showToast(text, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastText').textContent = text;
+            icon.className = type === 'success'
+                ? 'fa-solid fa-circle-check text-emerald-400'
+                : 'fa-solid fa-circle-info text-orange-400';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function applySettingsUI() {
+            document.getElementById('headerSiteName').textContent = settings.siteName;
+            document.getElementById('footerSiteName').textContent = settings.siteName;
+            document.title = `${settings.siteName} | کڕین و فرۆتنا کاڵایێن نوێ و بکارهاتی`;
+        }
+
+        function buildWhatsAppUrl(item) {
+            const phone = (settings.whatsapp || '9647500000000').replace(/\D/g, '');
+            const msg = encodeURIComponent(
+                `سلاڤ، من دڤێت ئەڤ کاڵایە ژ (${settings.siteName}) بگرم:\n` +
+                `- ناڤ: ${item.title}\n` +
+                `- ڕەوش: ${item.condition}\n` +
+                `- بها: ${formatPrice(item.price, item.currency)}\n` +
+                `- باژێر: ${item.city}`
+            );
+            return `https://wa.me/${phone}?text=${msg}`;
+        }
+
+        function updateUnreadBadges() {
+            const unread = messages.filter(m => !m.read).length;
+            const hBadge = document.getElementById('headerUnreadBadge');
+            const tBadge = document.getElementById('adminTabUnreadBadge');
+            if (unread > 0) {
+                hBadge.textContent = unread;
+                hBadge.classList.remove('hidden');
+                tBadge.textContent = unread;
+                tBadge.classList.remove('hidden');
+            } else {
+                hBadge.classList.add('hidden');
+                tBadge.classList.add('hidden');
+            }
+        }
+
+        function updateNotifBadge() {
+            const unread = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notifBadge');
+            if (unread > 0) {
+                badge.textContent = unread;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ---------- 6. NOTIFICATIONS ----------
+        function openNotificationsModal() {
+            renderNotificationsList();
+            openModal('notificationsModal');
+        }
+
+        function renderNotificationsList() {
+            const el = document.getElementById('notificationsList');
+            if (!notifications.length) {
+                el.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs font-bold">چ ئاگەهداریێن نوو نینن.</div>`;
+                return;
+            }
+            el.innerHTML = notifications.map(n => `
+                <button type="button" onclick="openNotificationItem('${n.id}', '${n.itemId}')" 
+                        class="w-full text-right p-3.5 rounded-xl border transition flex items-start gap-3 ${n.read ? 'bg-white border-slate-200 hover:bg-slate-50' : 'bg-orange-50/70 border-orange-200 hover:bg-orange-50'}">
+                    <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs ${n.read ? 'bg-slate-100 text-slate-400' : 'bg-orange-500 text-white'}">
+                        <i class="fa-solid fa-tag"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug">${escapeHtml(n.title)}</p>
+                        <span class="text-[11px] text-slate-400 mt-1 block">${n.date}</span>
+                    </div>
+                    ${!n.read ? `<span class="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0 mt-1.5"></span>` : ''}
+                </button>
+            `).join('');
+        }
+
+        function openNotificationItem(notifId, itemId) {
+            const n = notifications.find(x => x.id === notifId);
+            if (n) n.read = true;
+            persistData();
+            updateNotifBadge();
+            closeModal('notificationsModal');
+            if (items.some(i => i.id === itemId)) openDetail(itemId);
+        }
+
+        function markAllNotificationsRead() {
+            notifications.forEach(n => n.read = true);
+            persistData();
+            updateNotifBadge();
+            renderNotificationsList();
+            showToast('هەمی ئاگەهداری وەک خواندی هاتنە نیشاندان', 'info');
+        }
+
+        // ---------- 7. MARKETPLACE RENDERING ----------
+        function renderCategoryPills() {
+            document.getElementById('categoryPills').innerHTML = CATEGORIES.map(cat => {
+                const active = activeCategory === cat.id;
+                return `
+                    <button type="button" onclick="setCategoryFilter('${cat.id}')"
+                            class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+                                active
+                                ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm'
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                            }">
+                        <i class="${cat.icon} text-xs"></i>
+                        <span>${cat.id}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setConditionFilter(cond) {
+            activeCondition = cond;
+            document.querySelectorAll('.cond-btn').forEach(btn => {
+                if (btn.dataset.cond === cond) {
+                    btn.className = 'cond-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+                } else {
+                    btn.className = 'cond-btn px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+                }
+            });
+            renderMarketplace();
+        }
+
+        function setCategoryFilter(catId) {
+            activeCategory = catId;
+            renderCategoryPills();
+            renderMarketplace();
+        }
+
+        function resetAndGoHome() {
+            activeCondition = 'هەمی';
+            activeCategory = 'هەمی';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('cityFilter').value = 'هەمی';
+            setConditionFilter('هەمی');
+            renderCategoryPills();
+            renderMarketplace();
+        }
+
+        function renderMarketplace() {
+            const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const city = document.getElementById('cityFilter').value;
+
+            const filtered = items.filter(item => {
+                if (activeCondition !== 'هەمی' && item.condition !== activeCondition) return false;
+                if (activeCategory !== 'هەمی' && item.category !== activeCategory) return false;
+                if (city !== 'هەمی' && item.city !== city) return false;
+                if (query) {
+                    if (!item.title.toLowerCase().includes(query) && !item.description.toLowerCase().includes(query)) return false;
+                }
+                return true;
+            });
+
+            const titleEl = document.getElementById('resultsTitle');
+            titleEl.textContent = activeCondition === 'نوێ' ? 'کاڵایێن نوێ' : activeCondition === 'بکارهاتی' ? 'کاڵایێن بکارهاتی' : 'هەمی کاڵا';
+
+            document.getElementById('resultsCount').textContent = filtered.length;
+            const isFiltered = activeCondition !== 'هەمی' || activeCategory !== 'هەمی' || city !== 'هەمی' || query !== '';
+            document.getElementById('clearFiltersBtn').classList.toggle('hidden', !isFiltered);
+
+            const grid = document.getElementById('itemsGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                empty.classList.add('flex');
+                return;
+            }
+            empty.classList.add('hidden');
+            empty.classList.remove('flex');
+
+            const fallback = 'https://placehold.co/600x450/3730a3/ffffff?text=Bazare+Me';
+            grid.innerHTML = filtered.map(item => {
+                const isNew = item.condition === 'نوێ';
+                const cCount = comments.filter(c => c.itemId === item.id).length;
+                const waUrl = buildWhatsAppUrl(item);
+
+                return `
+                    <article onclick="openDetail('${item.id}')" 
+                             class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200 flex flex-col cursor-pointer group ${item.sold ? 'opacity-85' : ''}">
+                        <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+                            <img src="${item.image || fallback}" onerror="this.src='${fallback}'" alt="${escapeHtml(item.title)}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                            <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm ${isNew ? 'bg-indigo-700 text-white' : 'bg-slate-600 text-white'}">
+                                ${isNew ? 'نوێ' : 'بکارهاتی'}
+                            </span>
+                            <span class="absolute top-2.5 left-2.5 px-2 py-1 rounded-full bg-white/95 text-slate-700 text-[11px] font-bold shadow-sm flex items-center gap-1">
+                                <i class="fa-regular fa-comment text-indigo-600"></i> ${cCount}
+                            </span>
+                            ${item.sold ? `
+                                <div class="absolute inset-0 bg-slate-900/55 flex items-center justify-center">
+                                    <span class="px-4 py-1.5 rounded-xl bg-rose-600 text-white font-black text-sm shadow-lg rotate-[-5deg]">هاتە فرۆتن</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-3.5 sm:p-4 flex flex-col flex-1 justify-between gap-3">
+                            <div>
+                                <div class="text-[11px] font-semibold text-slate-400 mb-1">${item.category}</div>
+                                <h3 class="text-sm font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-indigo-700 transition">
+                                    ${escapeHtml(item.title)}
+                                </h3>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-base sm:text-lg font-black text-indigo-800">${formatPrice(item.price, item.currency)}</span>
+                                    <span class="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
+                                        <i class="fa-solid fa-location-dot text-orange-500"></i> ${item.city}
+                                    </span>
+                                </div>
+
+                                ${item.sold ? `
+                                    <div class="w-full py-2 rounded-xl bg-slate-100 text-slate-400 text-xs font-bold text-center">هاتە فرۆتن</div>
+                                ` : `
+                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                       class="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>داخوازی ب واتسئەپێ</span>
+                                    </a>
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ---------- 8. DETAIL MODAL & COMMENTS ----------
+        function openDetail(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            currentDetailItemId = id;
+
+            const fallback = 'https://placehold.co/600x450/3730a3/ffffff?text=Bazare+Me';
+            const imgEl = document.getElementById('detailImg');
+            imgEl.src = item.image || fallback;
+            imgEl.onerror = () => { imgEl.src = fallback; };
+
+            const isNew = item.condition === 'نوێ';
+            const badge = document.getElementById('detailCondBadge');
+            badge.textContent = isNew ? 'نوێ' : 'بکارهاتی';
+            badge.className = `absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${isNew ? 'bg-indigo-700 text-white' : 'bg-slate-600 text-white'}`;
+
+            document.getElementById('detailSoldOverlay').classList.toggle('hidden', !item.sold);
+            document.getElementById('detailSoldMsg').classList.toggle('hidden', !item.sold);
+            document.getElementById('detailCategory').textContent = item.category;
+            document.getElementById('detailTitle').textContent = item.title;
+            document.getElementById('detailPrice').textContent = formatPrice(item.price, item.currency);
+            document.getElementById('detailCity').textContent = item.city;
+            document.getElementById('detailCondText').textContent = isNew ? 'نوێ' : 'بکارهاتی';
+            document.getElementById('detailDate').textContent = item.date || '2026';
+            document.getElementById('detailDesc').textContent = item.description;
+
+            const waBtn = document.getElementById('detailWaBtn');
+            if (item.sold) {
+                waBtn.classList.add('opacity-50', 'pointer-events-none');
+                waBtn.href = '#';
+            } else {
+                waBtn.classList.remove('opacity-50', 'pointer-events-none');
+                waBtn.href = buildWhatsAppUrl(item);
+            }
+
+            document.getElementById('detailMsgBtn').onclick = () => openMessageModal(item.title);
+
+            renderDetailComments(id);
+            openModal('detailModal');
+        }
+
+        function renderDetailComments(itemId) {
+            const list = comments.filter(c => c.itemId === itemId);
+            document.getElementById('detailCommentsCount').textContent = list.length;
+            const el = document.getElementById('detailCommentsList');
+
+            if (list.length === 0) {
+                el.innerHTML = `<div class="text-center py-6 text-xs font-bold text-slate-400 bg-white rounded-xl border border-dashed border-slate-200">هێشتا چ کۆمێنت نینن. تۆ ئێکەم کەس بە پرسیارا خۆ بکە!</div>`;
+                return;
+            }
+
+            el.innerHTML = list.map(c => `
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-[10px]">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            ${escapeHtml(c.author)}
+                        </span>
+                        <span class="text-slate-400 text-[11px]">${c.date}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(c.text)}</p>
+                    ${c.adminReply ? `
+                        <div class="mr-4 mt-2 p-2.5 rounded-lg bg-indigo-50 border-r-4 border-indigo-700 space-y-1">
+                            <div class="text-[11px] font-black text-indigo-800 flex items-center gap-1">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                ئەدمین (ڕێڤەبەر)
+                            </div>
+                            <p class="text-xs text-slate-800">${escapeHtml(c.adminReply)}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function submitProductComment(e) {
+            e.preventDefault();
+            if (!currentDetailItemId) return;
+            const author = document.getElementById('commentAuthorInput').value.trim();
+            const text = document.getElementById('commentTextInput').value.trim();
+            if (!author || !text) return;
+
+            comments.unshift({
+                id: 'c-' + Date.now(),
+                itemId: currentDetailItemId,
+                author,
+                text,
+                date: todayString(),
+                adminReply: ''
+            });
+            persistData();
+            document.getElementById('commentTextInput').value = '';
+            renderDetailComments(currentDetailItemId);
+            renderMarketplace();
+            showToast('کۆمێنتا تە ب سەرکەفتی هاتە بەلاڤکرن!', 'success');
+        }
+
+        // ---------- 9. INTERNAL MESSAGES ----------
+        function openMessageModal(productTitle = '') {
+            document.getElementById('msgProductRef').value = productTitle;
+            openModal('messageModal');
+        }
+
+        function submitInternalMessage(e) {
+            e.preventDefault();
+            const now = new Date();
+            const timeStr = `${todayString()} - ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+            messages.unshift({
+                id: 'm-' + Date.now(),
+                name: document.getElementById('msgSenderName').value.trim(),
+                phone: document.getElementById('msgSenderPhone').value.trim(),
+                productRef: document.getElementById('msgProductRef').value.trim(),
+                text: document.getElementById('msgContent').value.trim(),
+                date: timeStr,
+                read: false,
+                adminNote: ''
+            });
+
+            persistData();
+            updateUnreadBadges();
+            e.target.reset();
+            closeModal('messageModal');
+            showToast('ناما تە ب سەرکەفتی بۆ ئەدمینی هاتە فرێکرن!', 'success');
+        }
+
+        // ---------- 10. ADMIN AUTH & DASHBOARD ----------
+        function openAdminAccess() {
+            if (isAdminLoggedIn) {
+                openAdminDashboard();
+            } else {
+                document.getElementById('pinInput').value = '';
+                document.getElementById('pinError').classList.add('hidden');
+                openModal('pinModal');
+                setTimeout(() => document.getElementById('pinInput').focus(), 100);
+            }
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            if (document.getElementById('pinInput').value.trim() === settings.pin) {
+                isAdminLoggedIn = true;
+                closeModal('pinModal');
+                openAdminDashboard();
+                showToast('ب خێرهاتی بۆ پەنەڵێ ئەدمینی!', 'success');
+            } else {
+                document.getElementById('pinError').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            closeModal('adminModal');
+            showToast('تۆ ب سەرکەفتی دەرکەفتی', 'info');
+        }
+
+        function openAdminDashboard() {
+            renderAdminItemsList();
+            renderAdminMessages();
+            renderAdminComments();
+            loadAdminSettings();
+            openModal('adminModal');
+        }
+
+        function switchAdminTab(tabName) {
+            ['products', 'messages', 'comments', 'settings'].forEach(t => {
+                document.getElementById(`adminTab-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`tabBtn-${t}`);
+                if (t === tabName) {
+                    btn.className = 'admin-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-indigo-700 text-indigo-800 whitespace-nowrap flex items-center gap-1.5';
+                } else {
+                    btn.className = 'admin-tab-btn px-4 py-3 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5';
+                }
+            });
+            if (tabName === 'products') renderAdminItemsList();
+            if (tabName === 'messages') renderAdminMessages();
+            if (tabName === 'comments') renderAdminComments();
+            if (tabName === 'settings') loadAdminSettings();
+        }
+
+        // --- Admin Tab 1: Products ---
+        function handleLocalImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedBase64 = ev.target.result;
+                document.getElementById('imgPreviewEl').src = uploadedBase64;
+                document.getElementById('imgPreviewWrap').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAdminImage() {
+            uploadedBase64 = null;
+            document.getElementById('itemFileField').value = '';
+            document.getElementById('imgPreviewEl').src = '';
+            document.getElementById('imgPreviewWrap').classList.add('hidden');
+        }
+
+        function resetAdminForm() {
+            document.getElementById('adminItemForm').reset();
+            document.getElementById('itemIdField').value = '';
+            document.getElementById('adminFormTitle').innerHTML = `<i class="fa-solid fa-plus-circle text-indigo-700"></i><span>زێدەکرنا کاڵایێ نوو</span>`;
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            document.getElementById('saveItemSubmitBtn').textContent = 'خەزنکرن و بەلاڤکرنا کاڵای';
+            clearAdminImage();
+        }
+
+        function saveItemFromAdmin(e) {
+            e.preventDefault();
+            const editId = document.getElementById('itemIdField').value;
+            const urlImg = document.getElementById('itemUrlField').value.trim();
+            const finalImg = uploadedBase64 || urlImg || 'https://placehold.co/600x450/3730a3/ffffff?text=Bazare+Me';
+
+            const data = {
+                title: document.getElementById('itemTitleField').value.trim(),
+                price: Number(document.getElementById('itemPriceField').value),
+                currency: document.getElementById('itemCurrencyField').value,
+                condition: document.getElementById('itemCondField').value,
+                category: document.getElementById('itemCategoryField').value,
+                city: document.getElementById('itemCityField').value,
+                description: document.getElementById('itemDescField').value.trim(),
+                image: finalImg,
+                isSample: false
+            };
+
+            if (editId) {
+                const idx = items.findIndex(x => x.id === editId);
+                if (idx > -1) items[idx] = { ...items[idx], ...data };
+                showToast('کاڵا ب سەرکەفتی هاتە گوهۆڕین!', 'success');
+            } else {
+                const newId = 'item-' + Date.now();
+                items.unshift({ id: newId, ...data, date: todayString(), sold: false });
+                notifications.unshift({
+                    id: 'n-' + Date.now(),
+                    itemId: newId,
+                    title: `کاڵایەکا نوو (${data.condition}): ${data.title}`,
+                    date: todayString(),
+                    read: false
+                });
+                updateNotifBadge();
+                showToast('کاڵایا نوو و ئاگەهداری ب سەرکەفتی هاتنە زێدەکرن!', 'success');
+            }
+
+            persistData();
+            resetAdminForm();
+            renderAdminItemsList();
+            renderMarketplace();
+        }
+
+        function renderAdminItemsList() {
+            const newC = items.filter(x => x.condition === 'نوێ').length;
+            const usedC = items.filter(x => x.condition === 'بکارهاتی').length;
+            document.getElementById('adminTotalSummary').textContent = `کۆیێ گشتی: ${items.length} کاڵا`;
+            document.getElementById('adminStatsBreakdown').textContent = `${newC} نوێ | ${usedC} بکارهاتی`;
+
+            const fallback = 'https://placehold.co/120x120/3730a3/ffffff?text=IMG';
+            document.getElementById('adminItemsList').innerHTML = items.length === 0
+                ? `<div class="py-8 text-center text-xs font-bold text-slate-400">چ کاڵا نینن. ژ فۆرمێ سەرێ کاڵایا نوو زێدە بکە!</div>`
+                : items.map(item => `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${item.image || fallback}" onerror="this.src='${fallback}'" class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0">
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h4>
+                                <div class="flex flex-wrap items-center gap-2 text-xs mt-1">
+                                    <span class="font-extrabold text-indigo-700">${formatPrice(item.price, item.currency)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.condition === 'نوێ' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">${item.condition}</span>
+                                    <span class="text-slate-400">${item.city}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 justify-end">
+                            <button type="button" onclick="toggleSoldItem('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${item.sold ? 'bg-rose-50 text-rose-600 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+                                ${item.sold ? 'هاتە فرۆتن' : 'بەردەستە'}
+                            </button>
+                            <button type="button" onclick="editAdminItem('${item.id}')" class="p-2 rounded-lg bg-slate-100 hover:bg-orange-500 hover:text-white text-slate-600 transition" title="گوهۆڕین">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button type="button" onclick="deleteAdminItem('${item.id}')" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 transition" title="ژێبرن">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function editAdminItem(id) {
+            const item = items.find(x => x.id === id);
+            if (!item) return;
+            document.getElementById('itemIdField').value = item.id;
+            document.getElementById('itemTitleField').value = item.title;
+            document.getElementById('itemPriceField').value = item.price;
+            document.getElementById('itemCurrencyField').value = item.currency;
+            document.getElementById('itemCondField').value = item.condition;
+            document.getElementById('itemCategoryField').value = item.category;
+            document.getElementById('itemCityField').value = item.city;
+            document.getElementById('itemDescField').value = item.description;
+            clearAdminImage();
+            if (item.image && item.image.startsWith('data:')) {
+                uploadedBase64 = item.image;
+                document.getElementById('imgPreviewEl').src = item.image;
+                document.getElementById('imgPreviewWrap').classList.remove('hidden');
+            } else {
+                document.getElementById('itemUrlField').value = item.image || '';
+            }
+            document.getElementById('adminFormTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-orange-500"></i><span>گوهۆڕینا کاڵای</span>`;
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('saveItemSubmitBtn').textContent = 'خەزنکرنا گوهۆڕینان';
+            document.getElementById('adminTab-products').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleSoldItem(id) {
+            const item = items.find(x => x.id === id);
+            if (!item) return;
+            item.sold = !item.sold;
+            persistData();
+            renderAdminItemsList();
+            renderMarketplace();
+            showToast(item.sold ? 'وەک (هاتە فرۆتن) هاتە نیشاندان' : 'دووبارە بەردەست بوو', 'info');
+        }
+
+        function deleteAdminItem(id) {
+            items = items.filter(x => x.id !== id);
+            comments = comments.filter(c => c.itemId !== id);
+            notifications = notifications.filter(n => n.itemId !== id);
+            persistData();
+            updateNotifBadge();
+            renderAdminItemsList();
+            renderMarketplace();
+            showToast('کاڵا هاتە ژێبرن', 'info');
+        }
+
+        // --- Admin Tab 2: Messages Inbox ---
+        function renderAdminMessages() {
+            const unread = messages.filter(m => !m.read).length;
+            document.getElementById('adminMessagesCount').textContent = `${messages.length} نامە (${unread} نەخواندی)`;
+            const el = document.getElementById('adminMessagesList');
+
+            if (messages.length === 0) {
+                el.innerHTML = `<div class="py-10 text-center text-slate-400 text-sm font-bold">چ نامە نەهاتینە.</div>`;
+                return;
+            }
+
+            el.innerHTML = messages.map(m => {
+                const cleanPhone = m.phone.replace(/\D/g, '');
+                const waLink = `https://wa.me/${cleanPhone.startsWith('0') ? '964' + cleanPhone.slice(1) : cleanPhone}`;
+                return `
+                    <div class="p-4 rounded-xl border ${m.read ? 'border-slate-200 bg-white' : 'border-indigo-300 bg-indigo-50/40'} space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                ${!m.read ? `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>` : ''}
+                                <span class="font-extrabold text-sm text-slate-900">${escapeHtml(m.name)}</span>
+                                <span dir="ltr" class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${escapeHtml(m.phone)}</span>
+                            </div>
+                            <span class="text-[11px] text-slate-400">${m.date}</span>
+                        </div>
+                        ${m.productRef ? `<div class="text-xs font-bold text-indigo-700"><i class="fa-solid fa-box ml-1"></i> دەربارەی: ${escapeHtml(m.productRef)}</div>` : ''}
+                        <p class="text-sm text-slate-800 bg-white p-3 rounded-lg border border-slate-100 leading-relaxed">${escapeHtml(m.text)}</p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="note-${m.id}" value="${escapeHtml(m.adminNote || '')}" placeholder="تێبینیا ئەدمینی / بەرسڤ..."
+                                   class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-indigo-600">
+                            <button type="button" onclick="saveMessageNote('${m.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800">خەزنکرن</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <button type="button" onclick="toggleMessageRead('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border ${m.read ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-indigo-100 text-indigo-800 border-indigo-200'}">
+                                ${m.read ? 'هاتیە خواندن' : 'نیشان بکە وەک خواندی'}
+                            </button>
+                            <a href="tel:${m.phone}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-phone"></i> تەلەفۆن
+                            </a>
+                            <a href="${waLink}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+                                <i class="fa-brands fa-whatsapp"></i> واتسئەپ
+                            </a>
+                            <button type="button" onclick="deleteMessage('${m.id}')" class="mr-auto px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold transition">
+                                <i class="fa-solid fa-trash-can"></i> ژێبرن
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleMessageRead(id) {
+            const m = messages.find(x => x.id === id);
+            if (!m) return;
+            m.read = !m.read;
+            persistData();
+            updateUnreadBadges();
+            renderAdminMessages();
+        }
+
+        function saveMessageNote(id) {
+            const m = messages.find(x => x.id === id);
+            if (!m) return;
+            m.adminNote = document.getElementById(`note-${id}`).value.trim();
+            m.read = true;
+            persistData();
+            updateUnreadBadges();
+            renderAdminMessages();
+            showToast('تێبینی هاتە خەزنکرن!', 'success');
+        }
+
+        function deleteMessage(id) {
+            messages = messages.filter(x => x.id !== id);
+            persistData();
+            updateUnreadBadges();
+            renderAdminMessages();
+            showToast('نامە هاتە ژێبرن', 'info');
+        }
+
+        // --- Admin Tab 3: Comments Management ---
+        function renderAdminComments() {
+            document.getElementById('adminCommentsCount').textContent = `${comments.length} کۆمێنت`;
+            const el = document.getElementById('adminCommentsList');
+            if (comments.length === 0) {
+                el.innerHTML = `<div class="py-10 text-center text-slate-400 text-sm font-bold">چ کۆمێنت نینن.</div>`;
+                return;
+            }
+
+            el.innerHTML = comments.map(c => {
+                const prod = items.find(i => i.id === c.itemId);
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div>
+                                <span class="font-extrabold text-slate-900">${escapeHtml(c.author)}</span>
+                                <span class="text-slate-400 mx-1">ل سەر:</span>
+                                <span class="font-bold text-indigo-700">${prod ? escapeHtml(prod.title) : 'کاڵا'}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-slate-400">${c.date}</span>
+                                <button type="button" onclick="deleteComment('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold transition">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-800 bg-slate-50 p-2.5 rounded-lg">${escapeHtml(c.text)}</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="reply-${c.id}" value="${escapeHtml(c.adminReply || '')}" placeholder="بەرسڤا ئەدمینی بنڤیسە..."
+                                   class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-indigo-600">
+                            <button type="button" onclick="saveAdminReply('${c.id}')" class="px-4 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">
+                                فرێکرنا بەرسڤێ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveAdminReply(id) {
+            const c = comments.find(x => x.id === id);
+            if (!c) return;
+            c.adminReply = document.getElementById(`reply-${id}`).value.trim();
+            persistData();
+            renderAdminComments();
+            showToast('بەرسڤا ئەدمینی هاتە خەزنکرن!', 'success');
+        }
+
+        function deleteComment(id) {
+            comments = comments.filter(x => x.id !== id);
+            persistData();
+            renderAdminComments();
+            renderMarketplace();
+            showToast('کۆمێنت هاتە ژێبرن', 'info');
+        }
+
+        // --- Admin Tab 4: Settings ---
+        function loadAdminSettings() {
+            document.getElementById('setSiteName').value = settings.siteName;
+            document.getElementById('setWhatsapp').value = settings.whatsapp;
+            document.getElementById('setPin').value = settings.pin;
+        }
+
+        function saveAdminSettings(e) {
+            e.preventDefault();
+            settings.siteName = document.getElementById('setSiteName').value.trim();
+            settings.whatsapp = document.getElementById('setWhatsapp').value.trim();
+            settings.pin = document.getElementById('setPin').value.trim();
+            persistData();
+            applySettingsUI();
+            renderMarketplace();
+            showToast('رێکخستن ب سەرکەفتی هاتنە خەزنکرن!', 'success');
+        }
+
+        function clearSampleItems() {
+            items = items.filter(i => !i.isSample);
+            const validIds = new Set(items.map(i => i.id));
+            comments = comments.filter(c => validIds.has(c.itemId));
+            notifications = notifications.filter(n => validIds.has(n.itemId));
+            persistData();
+            updateNotifBadge();
+            renderAdminItemsList();
+            renderMarketplace();
+            showToast('هەمی کاڵایێن نموونە هاتنە ژێبرن!', 'info');
+        }
+
+        // Close modals on backdrop click
+        window.addEventListener('click', (e) => {
+            ['detailModal', 'messageModal', 'pinModal', 'adminModal', 'installModal', 'notificationsModal'].forEach(id => {
+                if (e.target.id === id) closeModal(id);
+            });
+        });
+
+        // Start app
+        initApp();
+    </script>
+</body>
+</html>
